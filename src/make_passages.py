@@ -13,10 +13,16 @@ MAX_CHARS = 500        # a passage is at most about this long
 MIN_PARAGRAPH = 30     # ignore very short lines (headings, junk)
 MIN_PASSAGE = 50       # drop passages that are too tiny
 
+# Headings that start the "links and references" part at the end of an article
+END_HEADINGS = {
+    "सन्दर्भ", "संदर्भ", "बाहरी कड़ियाँ", "बाहरी कड़ियां",
+    "इन्हें भी देखें", "टिप्पणियाँ", "आगे पढ़ें", "ग्रन्थसूची",
+}
+
 
 def split_sentences(paragraph):
-    # Split after the Hindi full stop (।), "?", "!" or "."
-    parts = re.split(r"(?<=[।?!])\s+|(?<=\.)\s+", paragraph)
+    # Split after the Hindi full stop (।), double danda (॥), "?", "!" or "."
+    parts = re.split(r"(?<=[।॥?!])\s+|(?<=\.)\s+", paragraph)
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -25,6 +31,8 @@ def make_passages(text):
     current = ""
     for paragraph in text.split("\n"):
         paragraph = paragraph.strip()
+        if paragraph in END_HEADINGS:
+            break
         if len(paragraph) < MIN_PARAGRAPH:
             continue
         for sentence in split_sentences(paragraph):
