@@ -20,10 +20,29 @@ END_HEADINGS = {
 }
 
 
+def chop(sentence):
+    # Cut a very long "sentence" into pieces of at most MAX_CHARS, at spaces
+    pieces = []
+    while len(sentence) > MAX_CHARS:
+        cut = sentence.rfind(" ", 0, MAX_CHARS)
+        if cut <= 0:
+            cut = MAX_CHARS
+        pieces.append(sentence[:cut].strip())
+        sentence = sentence[cut:].strip()
+    if sentence:
+        pieces.append(sentence)
+    return pieces
+
+
 def split_sentences(paragraph):
     # Split after the Hindi full stop (।), double danda (॥), "?", "!" or "."
     parts = re.split(r"(?<=[।॥?!])\s+|(?<=\.)\s+", paragraph)
-    return [p.strip() for p in parts if p.strip()]
+    sentences = []
+    for part in parts:
+        part = part.strip()
+        if part:
+            sentences.extend(chop(part))
+    return sentences
 
 
 def make_passages(text):
